@@ -3,14 +3,10 @@
 session_start();
 
 
-if (!empty($_SESSION['cart'])){
-
-}else{
-
+if (empty($_SESSION['cart'])){
   header('location: index.php');
+  exit;
 }
-
-
 
 ?>
 
@@ -24,7 +20,7 @@ if (!empty($_SESSION['cart'])){
     <div class="mx-auto container">
         <form id="checkout-form" method="POST" action="server/place_order.php">
             <p class="text text-center" style="color:red;">
-                 <?php if(isset($_GET['message'])) {echo $_GET['message'];} ?>
+                 <?php if(isset($_GET['message'])) {echo e($_GET['message']);} ?>
                  <?php if(isset($_GET['message'])){ ?>
                   
                     <a href="login.php" class="btn btn-primary" style="color: white;background-color: #fb774b;border:none;" >Giriş</a>
@@ -52,7 +48,7 @@ if (!empty($_SESSION['cart'])){
                 <input type="text" class="form-control" id="checkout-adress" name="adress" placeholder="Adress" required>
             </div>
             <div class="form-group checkout-btn-container">
-                <p>Toplam Ücret: <?php echo $_SESSION['total'];?> TL</p>
+                <p>Toplam Ücret: <?php echo e($_SESSION['total']);?> TL</p>
                 <input type="submit" class="btn" id="checkout-btn" name="place_order" value="Siparis Verin">
             </div>
         </form>

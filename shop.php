@@ -1,6 +1,6 @@
 <?php
 
-include('server/connection.php');
+require_once 'server/connection.php';
 session_start();
 
 // Default pagination değerleri
@@ -9,7 +9,7 @@ $total_records_per_page = 8;
 
 // sayfa sayısı doğru mu kontrol et
 if (isset($_GET['page_no']) && $_GET['page_no'] != "") {
-    $page_no = $_GET['page_no'];
+    $page_no = max(1, (int) $_GET['page_no']);
 }
 
 // pagination offsetini ayarla
@@ -19,62 +19,34 @@ $category = '';
 $price = '';
 
 // search form kullanıldı mı
+$where = '';
+$params = [];
+
 if (isset($_POST['search'])) {
-    $category = $_POST['category'];
-    $price = $_POST['price'];
-
-    // total recordu kontrol et
-    $stmt1 = $conn->prepare("SELECT COUNT(*) As total_records FROM products WHERE product_category=? AND product_price<=?");
-    $stmt1->bind_param('si', $category, $price);
-    $stmt1->execute();
-    $stmt1->bind_result($total_records);
-    $stmt1->store_result();
-    $stmt1->fetch();
-
-    // toplam sayfa sayısını hesapla
-    $total_no_of_pages = ceil($total_records / $total_records_per_page);
-
-    // search kriterlerine göre ürünleri getir
-    $stmt2 = $conn->prepare("SELECT * FROM products WHERE product_category=? AND product_price<=? LIMIT ?,?");
-    $stmt2->bind_param('siii', $category, $price, $offset, $total_records_per_page);
-    $stmt2->execute();
-    $products = $stmt2->get_result();
+    $category = $_POST['category'] ?? '';
+    $price = (int) ($_POST['price'] ?? 0);
+    $where = 'WHERE product_category = ? AND product_price <= ?';
+    $params = [$category, $price];
 } elseif (isset($_GET['product_name'])) {
     // ürün adına göre ara
-    $product_name = '%' . $_GET['product_name'] . '%';
-
-    // ürün adına göre yapılan aramada total recordu hesapla
-    $stmt1 = $conn->prepare("SELECT COUNT(*) As total_records FROM products WHERE product_name LIKE ?");
-    $stmt1->bind_param('s', $product_name);
-    $stmt1->execute();
-    $stmt1->bind_result($total_records);
-    $stmt1->store_result();
-    $stmt1->fetch();
-
-    // toplam sayfa sayısını hesapla
-    $total_no_of_pages = ceil($total_records / $total_records_per_page);
-
-    // ürün adına göre aramayla istenen ürünleri getir
-    $stmt2 = $conn->prepare("SELECT * FROM products WHERE product_name LIKE ? LIMIT ?,?");
-    $stmt2->bind_param('sii', $product_name, $offset, $total_records_per_page);
-    $stmt2->execute();
-    $products = $stmt2->get_result();
-} else {
-    // kriter yok tüm ürünleri getir
-    $stmt1 = $conn->prepare("SELECT COUNT(*) As total_records FROM products");
-    $stmt1->execute();
-    $stmt1->bind_result($total_records);
-    $stmt1->store_result();
-    $stmt1->fetch();
-
-    // toplam sayfa sayısını hesapla
-    $total_no_of_pages = ceil($total_records / $total_records_per_page);
-
-    $stmt2 = $conn->prepare("SELECT * FROM products LIMIT ?,?");
-    $stmt2->bind_param('ii', $offset, $total_records_per_page);
-    $stmt2->execute();
-    $products = $stmt2->get_result();
+    $where = 'WHERE product_name LIKE ?';
+    $params = ['%' . $_GET['product_name'] . '%'];
 }
+
+// toplam sayfa sayısını hesapla
+$stmt = $conn->prepare("SELECT COUNT(*) FROM products $where");
+$stmt->execute($params);
+$total_no_of_pages = ceil($stmt->fetchColumn() / $total_records_per_page);
+
+// kriterlere uyan ürünleri getir (LIMIT değerleri int olarak bağlanmalı)
+$stmt = $conn->prepare("SELECT * FROM products $where LIMIT ?,?");
+foreach ($params as $i => $value) {
+    $stmt->bindValue($i + 1, $value);
+}
+$stmt->bindValue(count($params) + 1, $offset, PDO::PARAM_INT);
+$stmt->bindValue(count($params) + 2, $total_records_per_page, PDO::PARAM_INT);
+$stmt->execute();
+$products = $stmt->fetchAll();
 
 ?>
 
@@ -177,7 +149,7 @@ if (isset($_POST['search'])) {
         <li class="nav-item">
         <a href="cart.php"><i class="fas fa-shopping-bag">
               <?php if(isset($_SESSION['quantity']) && $_SESSION['quantity'] != 0) {?>
-                 <span class="cart-quantity" > <?php echo $_SESSION['quantity']; ?> </span>
+                 <span class="cart-quantity" > <?php echo e($_SESSION['quantity']); ?> </span>
                 <?php } ?>
               </i>
               </a>
@@ -195,7 +167,7 @@ if (isset($_POST['search'])) {
      <p style="color: #fb774b;">Ürün Arama</p>
      <hr class="my-4">
      <form action="shop.php" method="GET" class="row mx-auto container">
-      <input type="text" style="width: 60%;" class="form-control" placeholder="Ürün Adı" name="product_name" value="<?php echo isset($_GET['product_name']) ? $_GET['product_name']:''; ?>">
+      <input type="text" style="width: 60%;" class="form-control" placeholder="Ürün Adı" name="product_name" value="<?php echo e($_GET['product_name'] ?? ''); ?>">
       <button type="submit" id="ser-btn"  class="btn btn-primary">Ara</button>
      </form>
      <br>
@@ -232,7 +204,7 @@ if (isset($_POST['search'])) {
        <div class="row mx-auto container mt-5">
         <div class="col-lg-12 col-md-12 col-sm-12">
           <p>Fiyat</p>
-          <input type="range" class="form-range w50" name="price" value="<?php if(isset($price)){echo $price;}else{echo "100";} ?>" min="1" max="1000" id="customRange2">
+          <input type="range" class="form-range w50" name="price" value="<?php if(isset($price)){echo e($price);}else{echo "100";} ?>" min="1" max="1000" id="customRange2">
             <span style="float: left;">1</span>
             <span style="float: right;">1000</span>
         </div>
@@ -250,9 +222,9 @@ if (isset($_POST['search'])) {
     <p>Burada ürünlerimize bakabilirsiniz.</p>
   </div>
   <div class="row mx-auto container">
-  <?php while($row = $products->fetch_assoc()) { ?>
+  <?php foreach($products as $row) { ?>
   <div class="product text-center col-lg-3 col-md-4 col-sm-12">
-    <img class="img-fluid mb-3" src="/assets/img/<?php echo $row['product_image']; ?>" alt="">
+    <img class="img-fluid mb-3" src="/assets/img/<?php echo e($row['product_image']); ?>" alt="">
     <div class="star">
       <i class="fas fa-star"></i>
       <i class="fas fa-star"></i>
@@ -260,9 +232,9 @@ if (isset($_POST['search'])) {
       <i class="fas fa-star"></i>
       <i class="fas fa-star"></i>
     </div>
-    <h5 class="p-name"><?php echo $row['product_name']; ?></h5>
-    <h4 class="p-price"><?php echo $row['product_price']; ?> TL</h4>
-    <a class="btn shop-buy-btn" href="<?php echo "single_product.php?product_id=".$row['product_id'];?>">Satın Al</a>
+    <h5 class="p-name"><?php echo e($row['product_name']); ?></h5>
+    <h4 class="p-price"><?php echo e($row['product_price']); ?> TL</h4>
+    <a class="btn shop-buy-btn" href="<?php echo "single_product.php?product_id=" . e($row['product_id']); ?>">Satın Al</a>
   </div>
   <?php } ?>
   <nav aria-label="Page navigation example">

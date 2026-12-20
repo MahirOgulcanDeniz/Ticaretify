@@ -61,10 +61,10 @@
 
   <?php include('server/get_featured_products.php') ?>
 
-  <?php while($row= $featured_products->fetch_assoc()){   ?>
+  <?php foreach($featured_products as $row){   ?>
 
   <div class="product text-center col-lg-3 col-md-4 col-sm-12">
-    <img class="img-fluid mb-3" src="/assets/img/<?php echo $row ['product_image'];?>" alt="">
+    <img class="img-fluid mb-3" src="/assets/img/<?php echo e($row ['product_image']);?>" alt="">
     <div class="star">
       <i class="fas fa-star"></i>
       <i class="fas fa-star"></i>
@@ -72,9 +72,9 @@
       <i class="fas fa-star"></i>
       <i class="fas fa-star"></i>
     </div>
-    <h5 class="p-name"><?php echo $row ['product_name'];?></h5>
-    <h4 class="p-price"><?php echo $row ['product_price'];?>TL</h4>
-    <a href="<?php echo "single_product.php?product_id=" . $row['product_id']?>"><button class="buy-btn">Satın Al</button></a>
+    <h5 class="p-name"><?php echo e($row ['product_name']);?></h5>
+    <h4 class="p-price"><?php echo e($row ['product_price']);?>TL</h4>
+    <a href="<?php echo "single_product.php?product_id=" . e($row['product_id']); ?>"><button class="buy-btn">Satın Al</button></a>
   </div>
 
   <?php } ?>
@@ -101,9 +101,9 @@
   <div class="row mx-auto container-fluid">
 
   <?php include('server/get_coats.php') ?>
-  <?php while($row=$coats_products->fetch_assoc()) { ?>
+  <?php foreach($coats_products as $row) { ?>
   <div class="product text-center col-lg-3 col-md-4 col-sm-12">
-    <img class="img-fluid mb-3" src="/assets/img/<?php echo $row ['product_image'];?>" alt="">
+    <img class="img-fluid mb-3" src="/assets/img/<?php echo e($row ['product_image']);?>" alt="">
     <div class="star">
       <i class="fas fa-star"></i>
       <i class="fas fa-star"></i>
@@ -111,9 +111,9 @@
       <i class="fas fa-star"></i>
       <i class="fas fa-star"></i>
     </div>
-    <h5 class="p-name"><?php echo $row ['product_name'];?></h5>
-    <h4 class="p-price"><?php echo $row ['product_price'];?>TL</h4>
-    <a href="<?php echo "single_product.php?product_id=" . $row['product_id']?>"><button class="buy-btn">Satın Al</button></a>
+    <h5 class="p-name"><?php echo e($row ['product_name']);?></h5>
+    <h4 class="p-price"><?php echo e($row ['product_price']);?>TL</h4>
+    <a href="<?php echo "single_product.php?product_id=" . e($row['product_id']); ?>"><button class="buy-btn">Satın Al</button></a>
   </div>
   <?php } ?>
   </div>
@@ -129,9 +129,9 @@
   <div class="row mx-auto container-fluid">
 
   <?php include('server/get_watches.php') ?>
-  <?php while($row=$watches_products->fetch_assoc()) { ?>
+  <?php foreach($watches_products as $row) { ?>
   <div class="product text-center col-lg-3 col-md-4 col-sm-12">
-  <img class="img-fluid mb-3" src="/assets/img/<?php echo $row ['product_image'];?>" alt="">
+  <img class="img-fluid mb-3" src="/assets/img/<?php echo e($row ['product_image']);?>" alt="">
     <div class="star">
       <i class="fas fa-star"></i>
       <i class="fas fa-star"></i>
@@ -139,9 +139,9 @@
       <i class="fas fa-star"></i>
       <i class="fas fa-star"></i>
     </div>
-    <h5 class="p-name"><?php echo $row ['product_name'];?></h5>
-    <h4 class="p-price"><?php echo $row ['product_price'];?>TL</h4>
-    <a href="<?php echo "single_product.php?product_id=" . $row['product_id']?>"><button class="buy-btn">Satın Al</button></a>
+    <h5 class="p-name"><?php echo e($row ['product_name']);?></h5>
+    <h4 class="p-price"><?php echo e($row ['product_price']);?>TL</h4>
+    <a href="<?php echo "single_product.php?product_id=" . e($row['product_id']); ?>"><button class="buy-btn">Satın Al</button></a>
   </div>
   <?php } ?>
   </div>
@@ -156,9 +156,9 @@
   </div>
   <div class="row mx-auto container-fluid">
   <?php include('server/get_shoes.php') ?>
-  <?php while($row=$shoes_products->fetch_assoc()) { ?>
+  <?php foreach($shoes_products as $row) { ?>
   <div class="product text-center col-lg-3 col-md-4 col-sm-12">
-   <img class="img-fluid mb-3" src="/assets/img/<?php echo $row ['product_image'];?>" alt="">
+   <img class="img-fluid mb-3" src="/assets/img/<?php echo e($row ['product_image']);?>" alt="">
     <div class="star">
       <i class="fas fa-star"></i>
       <i class="fas fa-star"></i>
@@ -166,9 +166,9 @@
       <i class="fas fa-star"></i>
       <i class="fas fa-star"></i>
     </div>
-    <h5 class="p-name"><?php echo $row ['product_name'];?></h5>
-    <h4 class="p-price"><?php echo $row ['product_price'];?>TL</h4>
-    <a href="<?php echo "single_product.php?product_id=" . $row['product_id']?>"><button class="buy-btn">Satın Al</button></a>
+    <h5 class="p-name"><?php echo e($row ['product_name']);?></h5>
+    <h4 class="p-price"><?php echo e($row ['product_price']);?>TL</h4>
+    <a href="<?php echo "single_product.php?product_id=" . e($row['product_id']); ?>"><button class="buy-btn">Satın Al</button></a>
   </div>
   <?php } ?>
   </div>

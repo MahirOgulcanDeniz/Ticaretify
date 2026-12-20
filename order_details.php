@@ -1,29 +1,22 @@
 <?php
-include('server/connection.php');
+session_start();
+require_once 'server/connection.php';
+require_once 'server/orders.php';
 
-if(isset($_POST['order_details_btn']) && isset($_POST['order_id'])){
-    $order_id = $_POST['order_id'];
-    $order_status = $_POST['order_status'];
-    $stmt = $conn->prepare("SELECT  * FROM order_items WHERE order_id = ?");
-    $stmt->bind_param('i', $order_id);
-    $stmt->execute();
-    $order_details = $stmt->get_result();
-    $order_total_price = calculateTotalOrderPrice($order_details);
-} else {
-    header('location: account.php');
+if(!isset($_SESSION['logged_in'])){
+    header('location: login.php');
     exit;
 }
 
-function calculateTotalOrderPrice($order_details){
-    $total = 0;
+$order_id = (int) ($_POST['order_id'] ?? 0);
+$order_details = getOrderWithItems($conn, $order_id, $_SESSION['user_id']);
 
-    foreach($order_details as $row ){
-        $product_price = $row['product_price'];
-        $product_quantity = $row['product_quantity'];
-        $total += $product_price * $product_quantity;
-    }
-    return $total;
+if(!$order_details){
+    header('location: account.php?error=Siparis detayi bulunamadi');
+    exit;
 }
+
+$order_status = $order_details[0]['order_status'];
 ?>
 
 <?php include('layouts/header.php'); ?>
@@ -45,17 +38,18 @@ function calculateTotalOrderPrice($order_details){
         <tr>
             <td>
                 <div class="product-info">
-                    <img src="assets/img/<?php echo $row['product_image']; ?>">
+                    <img src="assets/img/<?php echo e($row['product_image']); ?>">
                     <div>
-                        <p class="mt-3"><?php echo $row['product_name']; ?></p>
+                        <p class="mt-3"><?php echo e($row['product_name']); ?></p>
+                        <small><?php echo e($row['product_category']); ?></small>
                     </div>
                 </div>
             </td>
             <td>
-                <span><?php echo $row['product_price']; ?> TL</span>
+                <span><?php echo e($row['product_price']); ?> TL</span>
             </td>
             <td>
-                <span><?php echo $row['product_quantity']; ?></span>
+                <span><?php echo e($row['product_quantity']); ?></span>
             </td>
         </tr>
         <?php } ?>
@@ -63,9 +57,7 @@ function calculateTotalOrderPrice($order_details){
 
     <?php if($order_status == "ödenmedi") { ?>
     <form style="float: right;" method="POST" action="payment.php">
-        <input type="hidden" name="order_id" value="<?php echo $order_id; ?>">
-        <input type="hidden" name="order_total_price" value="<?php echo $order_total_price; ?>">
-        <input type="hidden" name="order_status" value="<?php echo $order_status; ?>">
+        <input type="hidden" name="order_id" value="<?php echo e($order_id); ?>">
         <input type="submit" name="order_pay_btn" class="btn btn-primary" style="color: white;background-color: #fb774b;border:none;" value="Şimdi Ödeyin">
     </form>
     <?php } ?>

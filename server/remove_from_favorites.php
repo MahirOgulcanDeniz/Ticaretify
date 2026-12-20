@@ -1,28 +1,24 @@
 <?php
 session_start();
-include('connection.php');
+require_once __DIR__ . '/connection.php';
 
 // Kullanıcı oturum açmamışsa giriş sayfasına yönlendir
-if (!isset($_SESSION['user_id'])) {
-    header('location: login.php');
+if (!isset($_SESSION['logged_in'])) {
+    header('location: ../login.php');
     exit();
 }
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $user_id = $_SESSION['user_id'];
-    $product_id = $_POST['product_id'];
+if ($_SERVER['REQUEST_METHOD'] != 'POST') {
+    header('location: ../favorites.php');
+    exit();
+}
 
+try {
     // Favorilerden çıkar
     $stmt = $conn->prepare("DELETE FROM favorites WHERE user_id = ? AND product_id = ?");
-    $stmt->bind_param('ii', $user_id, $product_id);
-
-    if ($stmt->execute()) {
-        header('location: ../favorites.php');
-        exit();
-    } else {
-        echo "Favorilerden çıkarma işlemi başarısız oldu.";
-    }
-} else {
-    header('location: favorites.php');
-    exit();
+    $stmt->execute([$_SESSION['user_id'], (int) ($_POST['product_id'] ?? 0)]);
+    header('location: ../favorites.php');
+} catch (PDOException $ex) {
+    error_log($ex->getMessage());
+    echo "Favorilerden çıkarma işlemi başarısız oldu.";
 }

@@ -2,7 +2,7 @@
 
 session_start();
 
-include('server/connection.php');
+require_once 'server/connection.php';
 
 //kullanıcı coktan kayıt olduysa account sayfasına at
 if(isset($_SESSION['logged_in'])){
@@ -29,45 +29,32 @@ if(isset($_POST['register'])){
 
   //error yoksa
   }else{
-     //bu email kullanılmıs mı kontrol et
-     $stmt1= $conn->prepare("SELECT count(*) FROM users where user_email=?");
-     $stmt1->bind_param('s',$email);
-     $stmt1->execute();
-     $stmt1->bind_result($num_rows);
-     $stmt1->store_result();
-     $stmt1->fetch();
+    try {
+      //bu email kullanılmıs mı kontrol et
+      $stmt = $conn->prepare("SELECT COUNT(*) FROM users WHERE user_email = ?");
+      $stmt->execute([$email]);
 
+      //kullanıldıysa
+      if($stmt->fetchColumn() != 0){
+        header('location: register.php?error=Bu Email Coktan Kullanilmis');
 
-     //kullanıldıysa
-     if($num_rows != 0){
-     header('location: register.php?error=Bu Email Coktan Kullanilmis');
+      //kullanılmadıysa yeni user aç
+      }else{
+        $stmt = $conn->prepare("INSERT INTO users (user_name,user_email,user_password) VALUES (?,?,?)");
+        $stmt->execute([$name, $email, password_hash($password, PASSWORD_BCRYPT)]);
 
-     //kullanılmadıysa
-     }else{
-
-  
-  
-        //yeni user aç
-        $stmt = $conn->prepare("INSERT INTO users (user_name,user_email,user_password)
-                VALUES (?,?,?)");
-  
-        $stmt->bind_param('sss',$name,$email,md5($password));
-        //yeni user açma basarılıylsa
-        if ($stmt->execute()){
-          $user_id = $stmt->insert_id;
-          $_SESSION['user_id'] = $user_id;
-          $_SESSION['user_email'] = $email;
-          $_SESSION['user_name'] = $name;
-          $_SESSION['logged_in'] = true;
-          header('location: account.php?register_success=Basari İle Kayit Olundu');
-     }else{
-
+        $_SESSION['user_id'] = (int) $conn->lastInsertId();
+        $_SESSION['user_email'] = $email;
+        $_SESSION['user_name'] = $name;
+        $_SESSION['logged_in'] = true;
+        header('location: account.php?register_success=Basari İle Kayit Olundu');
+      }
+    } catch (PDOException $ex) {
+      error_log($ex->getMessage());
       header('location: register.php?error=could not create an account at the moment');
-
-     }
-
-   }
+    }
   }
+  exit;
 }
 
 ?>
@@ -81,7 +68,7 @@ if(isset($_POST['register'])){
     </div>
     <div class="mx-auto container">
         <form id="register-form" method="POST" action="register.php">
-          <p style="color: red"><?php if(isset($_GET['error'])) {echo $_GET['error']; }?></p>
+          <p style="color: red"><?php if(isset($_GET['error'])) {echo e($_GET['error']); }?></p>
             <div class="form-group">
                 <label>İsim</label>
                 <input type="text" class="form-control" id="register-name" name="name" placeholder="İsim" required>

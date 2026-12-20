@@ -1,8 +1,10 @@
-<?php 
+<?php
 
-session_start();
+require_once __DIR__ . '/../server/helpers.php';
 
-
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 ?>
 <!DOCTYPE html>
@@ -45,7 +47,7 @@ session_start();
           <li class="nav-item">
             <a href="cart.php"><i class="fas fa-shopping-bag">
               <?php if(isset($_SESSION['quantity']) && $_SESSION['quantity'] != 0) {?>
-                 <span class="cart-quantity" > <?php echo $_SESSION['quantity']; ?> </span>
+                 <span class="cart-quantity" > <?php echo e($_SESSION['quantity']); ?> </span>
                 <?php } ?>
               </i>
               </a>

@@ -1,24 +1,20 @@
 <?php
 
-include('connection.php');
+require_once __DIR__ . '/connection.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $name = $_POST['name'];
-    $email = $_POST['email'];
-    $feedback = $_POST['feedback'];
+    $name = $_POST['name'] ?? '';
+    $email = $_POST['email'] ?? '';
+    $feedback = $_POST['feedback'] ?? '';
 
-    $stmt = $conn->prepare("INSERT INTO feedback (name, email, feedback) VALUES (?, ?, ?)");
-    $stmt->bind_param("sss", $name, $email, $feedback);
-
-    if ($stmt->execute()) {
+    try {
+        $stmt = $conn->prepare("INSERT INTO feedback (name, email, feedback) VALUES (?, ?, ?)");
+        $stmt->execute([$name, $email, $feedback]);
         echo "Geri bildiriminiz için teşekkür ederiz!";
-    } else {
+    } catch (PDOException $ex) {
+        error_log($ex->getMessage());
         echo "Bir hata oluştu. Lütfen tekrar deneyiniz.";
     }
-
-    $stmt->close();
-    $conn->close();
 } else {
-    header('Location: contact.php');
+    header('Location: ../contact.php');
 }
-?>
